@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shade combat sheet</title>
+<meta name="claude:search" content="An interactive combat character sheet for a level 12 Path of the World Tree barbarian. Track rage, reckless attacks, brutal strikes, weapon masteries, bonus actions and reactions round by round, with hit points, skills, spells and inventory, and optional dice rolling. Dark bark-and-leaf look whose branches glow green while raging. Similar to a digital tabletop RPG character sheet or combat tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#160f09;--card:#231810;--raise:#302218;--line:#4a3727;--ink:#f4eadb;--mute:#c2af96;--leaf:#93c95a;--moss:#3d6522;--glow:#c8ff7e;--fire:#ff8c42;--bad:#ff6a55;--ok:#b2e47c}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background-color:var(--bg);background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.015) 0 1px,transparent 1px 37px,rgba(0,0,0,.18) 37px 39px,transparent 39px 83px);color:var(--ink);font:16px/1.5 'Alegreya Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Grenze,Georgia,serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(40px,5.5vw,52px)}
+h2{font-size:24px}
+h3{font:700 15px/1.2 'Alegreya Sans',sans-serif;color:var(--mute);margin:18px 0 8px}
+p,ul{margin:0}
+button{font:inherit;color:inherit;background:var(--raise);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}
+button:hover:not(:disabled){border-color:var(--leaf)}
+button:disabled{opacity:.42;cursor:not-allowed}
+button.pri{background:var(--leaf);color:#13200a;border-color:var(--leaf);font-weight:800}
+button.ghost{background:transparent}
+button.sm{min-height:40px;padding:4px 12px}
+:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:#110b06;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 10px}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--leaf);margin:2px 0 0;flex:none}
+.sub{font-size:14px;color:var(--mute);line-height:1.3}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sp-b{justify-content:space-between}
+.hero{position:relative;overflow:hidden;min-height:180px;display:flex;align-items:flex-end;padding:24px max(16px,3vw) 18px}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .id{position:relative}
+.hero p{color:var(--mute);font-size:17px;margin-top:6px}
+.sp{opacity:.22;transition:opacity .5s}
+body.raging .sp{opacity:1;animation:pulse 2.6s ease-in-out infinite alternate}
+body.raging .leafy{fill:var(--glow)}
+@keyframes pulse{to{opacity:.35}}
+.bar{position:sticky;top:0;z-index:5;background:rgba(22,15,9,.95);border-block:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px max(16px,3vw)}
+.bar .rd{font-family:Grenze,Georgia,serif;font-size:24px;margin-right:auto}
+body.raging .bar{border-color:var(--moss)}
+main{display:grid;gap:16px;padding:16px max(16px,3vw) 48px;max-width:1520px;margin:0 auto;grid-template-columns:minmax(0,1fr)}
+.col{display:grid;gap:16px;align-content:start}
+@media(min-width:800px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.c3{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}}
+@media(min-width:1260px){main{grid-template-columns:minmax(0,.95fr) minmax(0,1.3fr) minmax(0,1fr)}.c3{grid-column:auto;grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;transition:box-shadow .3s,border-color .3s}
+.card>h2{margin-bottom:12px}
+body.raging .rg{border-color:var(--leaf);box-shadow:0 0 0 1px var(--moss),0 0 30px rgba(147,201,90,.16)}
+.hpn{font:800 56px/1 'Alegreya Sans',sans-serif;font-variant-numeric:tabular-nums}
+.tmp{color:var(--glow)}
+.hpbar{height:10px;background:#0f0905;border-radius:6px;overflow:hidden;margin:10px 0}
+.hpbar i{display:block;height:100%;background:var(--leaf)}
+.hpctl{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:8px;margin-top:12px}
+.hpctl .row{grid-column:1/-1}
+.hpctl .row button{flex:1;text-align:center}
+.pips{display:flex;gap:6px}
+.pip{width:20px;height:20px;border-radius:0 70% 0 70%;background:var(--leaf);display:block}
+.pip.off{background:transparent;border:2px solid var(--line)}
+.pip.bad{background:var(--bad)}
+.ragebtn{width:100%;min-height:76px;margin:12px 0 6px;font:700 30px Grenze,Georgia,serif;text-align:center;background:linear-gradient(#41672a,#2a4419);border-color:var(--leaf)}
+.perks{padding-left:18px;margin-top:12px;display:grid;gap:3px;font-size:15px}
+.perks.dim{color:var(--mute)}
+.sus{padding:8px 12px;border-radius:10px;margin-top:10px;font-weight:700}
+.sus.good{background:rgba(147,201,90,.14);color:var(--ok)}
+.sus.warn{background:rgba(255,106,85,.14);color:#ffc2b8}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--raise);border-radius:12px;padding:8px 6px;text-align:center}
+.stat b{display:block;font-size:24px;font-weight:800;line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:999px;padding:4px 12px;font-size:14px;background:var(--raise);border:1px solid var(--line);min-height:0}
+button.chip{min-height:40px}
+.chip.on,.chip.good{border-color:var(--leaf);color:var(--ok)}
+.chip.bad{background:rgba(255,106,85,.14);border-color:var(--bad);color:#ffc2b8}
+.chip.fire{border-color:var(--fire);color:#ffc79e}
+.eco{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.eco button{text-align:center;display:grid;gap:0;place-items:center;padding:6px 4px;border-color:var(--leaf)}
+.eco button.used{border-color:var(--line);background:#140d08;opacity:.6}
+.eco button.used b{text-decoration:line-through}
+.eco b{font-size:15px;line-height:1.2}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+.opt{display:grid;gap:2px;align-content:start}
+.opt b{font-weight:700;line-height:1.2}
+.swings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.sw{display:grid;gap:2px;padding:10px 14px;border-radius:10px;border:1px solid var(--line)}
+.sw.done{background:#140d08}
+.sw .sub{color:inherit;opacity:.85}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}
+.ctl label{display:grid;gap:2px;font-size:14px;color:var(--mute)}
+.mv{margin-top:10px}
+.mv span{font-weight:800;margin-right:auto}
+.wl{display:grid;gap:8px}
+.wl div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.wl .dm{grid-column:1/-1;font-weight:700}
+.wl em{font-style:normal;color:var(--fire)}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));column-gap:16px}
+.rows button{display:flex;justify-content:space-between;gap:8px;width:100%;min-height:40px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:6px 4px}
+.rows button:hover:not(:disabled){background:var(--raise)}
+.mod{font-weight:800;font-variant-numeric:tabular-nums}
+.tag{font-size:13px;color:var(--glow);margin-left:6px;font-weight:500}
+.tag.d{color:var(--bad)}
+.prof::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--leaf);margin-right:8px;vertical-align:1px}
+.np::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid var(--line);margin-right:8px;vertical-align:1px}
+.spell{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.inv{display:grid;gap:0}
+.inv>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:4px}
+.qty b{min-width:24px;text-align:center}
+.coins{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
+.coins label{display:grid;font-size:13px;color:var(--mute);text-align:center}
+.coins input{text-align:center;padding:6px 2px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) 70px auto;gap:6px;margin-top:12px}
+.log{max-height:300px;overflow:auto;font-size:15px}
+.log p{padding:5px 0;border-bottom:1px solid rgba(74,55,39,.6)}
+.log i{color:var(--mute);font-style:normal;margin-right:6px}
+details.card summary{cursor:pointer;font:700 22px Grenze,Georgia,serif;min-height:32px}
+.rule{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.ov{position:fixed;inset:0;background:rgba(5,3,1,.74);display:grid;place-items:center;padding:16px;z-index:20;overflow:auto}
+.ov[hidden]{display:none}
+.sheet{background:var(--card);border:1px solid var(--leaf);border-radius:18px;padding:20px;width:min(580px,100%);max-height:calc(100dvh - 32px);overflow:auto}
+.sheet h2{margin-bottom:6px}
+.dbody{margin:12px 0;display:grid;gap:10px}
+.dbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
+.tog{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.tog.on{border-color:var(--leaf);background:rgba(147,201,90,.08)}
+.tog.dg.on{border-color:var(--bad);background:rgba(255,106,85,.1)}
+.tog b{display:block}
+.big{font:800 44px/1 'Alegreya Sans',sans-serif;font-variant-numeric:tabular-nums}
+.hitline{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin:14px 0 6px}
+.out{padding:10px 14px;border-radius:12px;font-weight:800;font-size:20px;margin:10px 0}
+.out.hit,.out.failed{background:rgba(147,201,90,.15);color:var(--ok)}
+.out.crit{background:rgba(255,140,66,.18);color:var(--fire)}
+.out.miss,.out.saved{background:#140d08;color:var(--mute)}
+.fu{display:grid;gap:8px;margin-top:12px}
+.fu .row button{flex:1 1 150px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--raise);border:1px solid var(--leaf);padding:10px 16px;border-radius:12px;z-index:30;width:max-content;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+@media(max-width:480px){.eco{grid-template-columns:repeat(2,minmax(0,1fr))}.hpn{font-size:46px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:799px){.c1,.c2{display:contents}#weaponsCard{order:1}#statsCard{order:2}.c3{order:3}.perks{display:none}.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:130px}.bar:has([data-a=next]) :is([data-a=short],[data-a=long]){display:none}#toast{bottom:auto;top:12px}}
+@media(max-width:480px){.eco{grid-template-columns:repeat(4,minmax(0,1fr))}.eco b{font-size:14px}.bar button{padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+<svg viewBox="0 0 1200 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15240f"/><stop offset="1" stop-color="#160f09"/></linearGradient>
+<linearGradient id="bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86603d"/><stop offset="1" stop-color="#4a3020"/></linearGradient>
+</defs>
+<rect width="1200" height="220" fill="url(#sky)"/>
+<g fill="#1d3014"><ellipse cx="990" cy="30" rx="280" ry="74"/><ellipse cx="1170" cy="96" rx="150" ry="84"/><ellipse cx="700" cy="0" rx="220" ry="56"/></g>
+<g fill="#263f1a"><ellipse cx="1060" cy="20" rx="170" ry="46"/><ellipse cx="860" cy="14" rx="120" ry="34"/></g>
+<g fill="none" stroke="url(#bk)" stroke-linecap="round">
+<path d="M1230 152 C1100 142 1040 92 940 98 C860 102 820 142 735 134" stroke-width="28"/>
+<path d="M962 98 C935 62 905 42 852 36" stroke-width="12"/>
+<path d="M1065 114 C1052 72 1082 42 1124 24" stroke-width="14"/>
+<path d="M805 136 C772 162 732 172 688 166" stroke-width="10"/>
+<path d="M900 100 C880 80 870 66 872 48" stroke-width="6"/>
+<path d="M-20 216 C120 200 180 172 300 188 C380 198 430 216 530 208" stroke-width="18"/>
+<path d="M205 184 C224 152 262 142 302 134" stroke-width="7"/>
+<path d="M410 204 C440 188 470 186 500 190" stroke-width="5"/>
+</g>
+<g stroke="#2b1c11" stroke-width="2" fill="none" opacity=".7"><path d="M1190 147 C1100 136 1050 102 980 104"/><path d="M1150 158 C1080 152 1030 114 950 114"/><path d="M880 118 C840 124 800 136 760 136"/></g>
+<g class="leafy" fill="#93c95a">
+<ellipse cx="846" cy="32" rx="15" ry="6" transform="rotate(-24 846 32)"/><ellipse cx="864" cy="44" rx="12" ry="5" transform="rotate(30 864 44)"/>
+<ellipse cx="1128" cy="20" rx="16" ry="6" transform="rotate(-36 1128 20)"/><ellipse cx="1110" cy="36" rx="12" ry="5" transform="rotate(20 1110 36)"/>
+<ellipse cx="684" cy="164" rx="14" ry="6" transform="rotate(16 684 164)"/><ellipse cx="700" cy="178" rx="11" ry="4.5" transform="rotate(-20 700 178)"/>
+<ellipse cx="872" cy="44" rx="10" ry="4" transform="rotate(-70 872 44)"/><ellipse cx="306" cy="130" rx="13" ry="5" transform="rotate(-20 306 130)"/>
+<ellipse cx="502" cy="188" rx="10" ry="4" transform="rotate(-10 502 188)"/>
+</g>
+<g fill="#c8ff7e"><circle class="sp" cx="905" cy="72" r="3"/><circle class="sp" cx="1010" cy="60" r="2.5"/><circle class="sp" cx="780" cy="100" r="2"/><circle class="sp" cx="1150" cy="60" r="3"/><circle class="sp" cx="980" cy="150" r="2"/><circle class="sp" cx="720" cy="120" r="2.5"/><circle class="sp" cx="1090" cy="170" r="2"/><circle class="sp" cx="640" cy="60" r="2"/><circle class="sp" cx="350" cy="160" r="2.5"/><circle class="sp" cx="560" cy="150" r="2"/></g>
+</svg>
+<div class="id"><h1>Shade</h1><p>Human barbarian 12 · Path of the World Tree · Guide</p></div>
+</header>
+
+<div class="bar" id="bar"></div>
+
+<main>
+<section class="col c1">
+  <div class="card rg">
+    <div class="row sp-b"><h2>Hit points</h2><span class="sub">Hit dice <b id="hdv"></b></span></div>
+    <div id="hpView"></div>
+    <div class="hpctl">
+      <input id="amt" type="number" min="0" inputmode="numeric" placeholder="0" aria-label="Amount">
+      <select id="dtype" aria-label="Damage type"></select>
+      <div class="row"><button data-a="hp" data-v="dmg">Damage</button><button data-a="hp" data-v="heal">Heal</button><button data-a="hp" data-v="temp">Temp HP</button></div>
+    </div>
+  </div>
+  <div class="card rg" id="rageCard"></div>
+  <div class="card" id="statsCard"></div>
+</section>
+
+<section class="col c2">
+  <div class="card rg" id="turnCard"></div>
+  <div class="card" id="weaponsCard"></div>
+</section>
+
+<section class="col c3">
+  <div class="card" id="checksCard"></div>
+  <div class="card" id="spellsCard"></div>
+  <div class="card">
+    <h2>Inventory</h2>
+    <div id="invList"></div>
+    <form class="add" id="addForm"><input id="addName" placeholder="Add item" aria-label="Item name"><input id="addQty" type="number" min="1" value="1" aria-label="Quantity"><button>Add</button></form>
+  </div>
+  <div class="card"><div class="row sp-b"><h2>Log</h2><button class="sm ghost" data-a="clearLog">Clear</button></div><div class="log" id="log"></div></div>
+  <details class="card" id="rulesCard"><summary>Table rulings</summary><div id="rules"></div></details>
+</section>
+</main>
+
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const KEY='shade-sheet-v1',PB=4,LVL=12,RD=3,MAXHP=137,SPD=40;
+const AB={str:4,dex:4,con:4,int:-1,wis:0,cha:2};
+const ABN={str:'Strength',dex:'Dexterity',con:'Constitution',int:'Intelligence',wis:'Wisdom',cha:'Charisma'};
+// name, ability, proficient, Primal Knowledge
+const SK=[['Acrobatics','dex',1,1],['Animal Handling','wis',0],['Arcana','int',0],['Athletics','str',1],['Deception','cha',0],['History','int',0],['Insight','wis',1],['Intimidation','cha',0,1],['Investigation','int',0],['Medicine','wis',0],['Nature','int',1],['Perception','wis',1,1],['Performance','cha',0],['Persuasion','cha',0],['Religion','int',0],['Sleight of Hand','dex',1],['Stealth','dex',1,1],['Survival','wis',1,1]];
+const SV=[['str',1],['dex',0],['con',1],['int',0],['wis',0],['cha',0]];
+const W={
+  halberd:{name:'Flame Tongue Halberd',die:[1,10],type:'slashing',heavy:true,reach:10,mastery:'Cleave',fire:true,props:'Heavy, reach, two-handed'},
+  unarmed:{name:'Unarmed Strike',type:'bludgeoning',reach:5,unarmed:true},
+  handaxe:{name:'Handaxe',die:[1,6],type:'slashing',reach:5,mastery:'Vex',thrown:'20/60',props:'Light, thrown 20/60',note:'Hit: advantage on your next attack against that creature before the end of your next turn.'},
+  dagger:{name:'Dagger',die:[1,4],type:'piercing',reach:5,mastery:'Nick',thrown:'20/60',props:'Finesse, light, thrown 20/60',note:'Light extra attack can be part of the Attack action instead of a bonus action.'},
+  javelin:{name:'Javelin',die:[1,6],type:'piercing',reach:5,mastery:'Slow',thrown:'30/120',props:'Thrown 30/120',note:'Hit: target speed −10 ft until the start of your next turn.'}
+};
+const KIND={swing:'Attack',cleave:'Cleave',pole:'Pole Strike',hew:'Hew',react:'Reactive Strike',oa:'Opportunity attack'};
+const BPS=['bludgeoning','piercing','slashing'];
+const DT=['slashing','piercing','bludgeoning','fire','cold','lightning','thunder','acid','poison','necrotic','radiant','force','psychic'];
+const SP={
+  'Elementalism':{lvl:'Cantrip',meta:'Action · 30 ft · 5-ft cube · instant',conc:false},
+  'Guidance':{lvl:'Cantrip',meta:'Action · touch · concentration, 1 min · +1d4 to one ability check',conc:true},
+  'Fog Cloud':{lvl:'Level 1',meta:'Action · 120 ft · 20-ft sphere · concentration, 1 hr',conc:true,free:true}
+};
+const ACTS=[['attack','Attack','Two attacks (Extra Attack)'],['dash','Dash','Double your movement'],['disengage','Disengage','No opportunity attacks against you'],['dodge','Dodge','Attacks against you have disadvantage'],['help','Help','Give an ally advantage'],['hide','Hide','Stealth check'],['search','Search','Perception, Insight, Medicine, Survival'],['study','Study','Arcana, History, Investigation, Nature, Religion'],['influence','Influence','Intimidation, Persuasion, Deception…'],['magic','Magic','Cast a spell'],['ready','Ready','Set a trigger'],['utilize','Utilize','Use an object']];
+const PICK={hide:['Stealth'],search:['Perception','Insight','Medicine','Survival'],study:['Arcana','History','Investigation','Nature','Religion'],influence:['Intimidation','Persuasion','Deception','Performance','Animal Handling']};
+const CONDS=[['prone','Prone'],['poisoned','Poisoned'],['restrained','Restrained'],['frightened','Frightened'],['incap','Incapacitated']];
+const RULES=[['poleStr','Pole Strike adds your Str modifier (+4)'],['poleRage','Pole Strike adds rage damage (+3)'],['poleGwm','Pole Strike adds Great Weapon Master (+4)'],['poleFire','Pole Strike adds Flame Tongue fire (2d6)'],['cleaveRage','Cleave adds rage damage (+3)'],['cleaveGwm','Cleave adds Great Weapon Master (+4)'],['cleaveFire','Cleave adds Flame Tongue fire (2d6)'],['hewGwm','Hew adds Great Weapon Master (+4)'],['igniteBA','Lighting the Flame Tongue costs a bonus action']];
+
+const freshTurn=()=>({action:false,bonus:false,reaction:false,obj:false,move:0,dash:false,dodge:false,atk:false,sw:[],first:false,reck:false,brutal:false,cleave:false,hewReady:false,hewW:'halberd',halb:false,lgf:false});
+const fresh=()=>({hp:MAXHP,temp:0,rages:5,raging:false,rageRd:0,sus:false,relDC:10,hd:12,insp:true,ds:{s:0,f:0},conc:null,fogFree:true,round:0,turn:freshTurn(),vex:0,tProne:'',wk:'halberd',flames:true,
+  conds:{prone:false,poisoned:false,restrained:false,frightened:false,incap:false},exh:0,
+  rules:{poleStr:false,poleRage:false,poleGwm:false,poleFire:true,cleaveRage:false,cleaveGwm:false,cleaveFire:true,hewGwm:false,igniteBA:false},
+  inv:[{n:'Flame Tongue Halberd',q:1,note:'Attuned · 6 lb'},{n:'Amulet of Health',q:1,note:'Attuned · sets Con to 19'},{n:'Potion of Healing',q:2,note:'Bonus action · 2d4 + 2'}],
+  coins:{cp:0,sp:0,ep:0,gp:25,pp:0},log:[]});
+function merge(d){const f=fresh();if(!d||typeof d!=='object')return f;const o=Object.assign({},f,d);for(const k of ['turn','conds','rules','coins','ds'])o[k]=Object.assign({},f[k],d[k]);if(!Array.isArray(o.inv))o.inv=f.inv;if(!Array.isArray(o.log))o.log=[];if(!Array.isArray(o.turn.sw))o.turn.sw=[];return o}
+
+let S=fresh(),A=null,modal=null,hist=[];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sg=n=>(n>=0?'+':'−')+Math.abs(n);
+const rnd=d=>1+Math.floor(Math.random()*d);
+const dice=(n,d)=>Array.from({length:n},()=>rnd(d));
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const HIT=()=>PB+AB.str-2*S.exh;
+const speed=()=>Math.max(0,SPD-5*S.exh);
+function d20(m){const a=rnd(20),b=rnd(20);return m>0?{dice:[a,b],v:Math.max(a,b),m}:m<0?{dice:[a,b],v:Math.min(a,b),m}:{dice:[a],v:a,m}}
+const mtxt=m=>m>0?'advantage':m<0?'disadvantage':'';
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function mut(fn){hist.push(JSON.stringify(S));if(hist.length>80)hist.shift();fn();save();render()}
+function log(t){S.log.unshift({r:S.round,t});if(S.log.length>120)S.log.length=120}
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),3800)}
+function stopRage(why){S.raging=false;S.rageRd=0;S.sus=false;log(`Rage ends (${why}).`)}
+
+/* ---------- checks ---------- */
+function checkMode(a,save){let adv=0,dis=0;if(S.raging&&a==='str')adv=1;if(save&&a==='dex'&&!S.conds.incap)adv=1;if(!save&&(S.conds.poisoned||S.conds.frightened))dis=1;if(save&&a==='dex'&&S.conds.restrained)dis=1;return adv&&!dis?1:dis&&!adv?-1:0}
+function skill([n,a,p,pk]){const use=S.raging&&pk?'str':a;return{n,a:use,pk:S.raging&&pk,p,mod:AB[use]+(p?PB:0),m:checkMode(use,false)}}
+function saveInfo([a,p]){return{a,p,mod:AB[a]+(p?PB:0),m:checkMode(a,true)}}
+function rollCheck(label,mod,m){const d=d20(m),tot=d.v+mod-2*S.exh;const t=`${label}: ${d.dice.join(' / ')} ${sg(mod)}${S.exh?` −${2*S.exh} exhaustion`:''} = ${tot}${m?` (${mtxt(m)})`:''}`;mut(()=>log(t));toast(t);return tot}
+
+/* ---------- attacks ---------- */
+function ctx(kind,wk){
+  const w=W[wk],R=S.rules,on=kind!=='react'&&kind!=='oa';
+  const c={w,wk,kind,on,die:w.die,type:w.type,str:true,gwm:!!w.heavy&&kind==='swing',rage:S.raging,fire:!!w.fire&&S.flames,bat:on&&!!w.heavy,brut:on};
+  if(kind==='pole')Object.assign(c,{die:[1,4],type:'bludgeoning',str:R.poleStr,gwm:R.poleGwm,rage:S.raging&&R.poleRage,fire:S.flames&&R.poleFire});
+  if(kind==='cleave')Object.assign(c,{str:false,gwm:R.cleaveGwm,rage:S.raging&&R.cleaveRage,fire:S.flames&&R.cleaveFire});
+  if(kind==='hew')c.gwm=!!w.heavy&&R.hewGwm;
+  c.cleaveOk=w.mastery==='Cleave'&&kind!=='cleave'&&(!on||!S.turn.cleave);
+  c.reach=w.thrown?`reach 5 ft or thrown ${w.thrown} ft`:wk==='halberd'?(on?'reach 20 ft (Battering Roots)':'reach 10 ft'):'reach 5 ft';
+  return c}
+function terms(c,br){const t=[];
+  if(c.w.unarmed)t.push({f:1,ty:'bludgeoning',l:'Unarmed'});else t.push({n:c.die[0],d:c.die[1],ty:c.type,l:c.kind==='pole'?'Pole Strike':c.w.name});
+  if(c.str)t.push({f:AB.str,ty:c.type,l:'Str'});if(c.gwm)t.push({f:PB,ty:c.type,l:'Great Weapon Master'});if(c.rage)t.push({f:RD,ty:c.type,l:'Rage'});
+  if(br)t.push({n:1,d:10,ty:c.type,l:'Brutal Strike'});if(c.fire)t.push({n:2,d:6,ty:'fire',l:'Flame Tongue'});return t}
+function fmt(t,crit){const g={};for(const x of t){const o=g[x.ty]||(g[x.ty]={d:{},f:0});if(x.n)o.d[x.d]=(o.d[x.d]||0)+x.n*(crit?2:1);else o.f+=x.f}
+  return Object.entries(g).map(([ty,o])=>{const p=Object.entries(o.d).sort((a,b)=>b[0]-a[0]).map(([d,n])=>n+'d'+d);if(o.f)p.push(o.f);return p.join(' + ')+' '+ty}).join(' + ')}
+function why(t){return t.filter(x=>x.f&&x.l!=='Unarmed').map(x=>`${x.l} ${x.f}`).join(', ')}
+function rollT(t,crit){const by={},parts=[];for(const x of t){let v;if(x.n){const r=dice(x.n*(crit?2:1),x.d);v=sum(r);parts.push(`${x.l} [${r.join(', ')}]`)}else v=x.f;by[x.ty]=(by[x.ty]||0)+v}return{by,tot:sum(Object.values(by)),parts}}
+function adv(c){const T=S.turn,s=[],d=[],reck=T.reck||A.reck;
+  if(reck)s.push('Reckless Attack');if(S.vex)s.push('Vex');if(S.tProne==='near')s.push('target prone within 5 ft');if(A.adv)s.push('other advantage');
+  if(S.tProne==='far')d.push('target prone beyond 5 ft');if(S.conds.prone)d.push('you are prone');if(S.conds.poisoned)d.push('poisoned');if(S.conds.restrained)d.push('restrained');if(S.conds.frightened)d.push('frightened');if(A.dis)d.push('other disadvantage');
+  const brutOk=c.brut&&!T.brutal&&reck&&!d.length;if(A.brutal&&!brutOk&&!A.out)A.brutal=false;
+  const m=A.brutal?0:s.length&&!d.length?1:d.length&&!s.length?-1:0;return{m,s,d,brutOk,reck}}
+function openAtk(kind,wk){A={kind,wk,reck:false,brutal:false,adv:false,dis:false,roll:null,out:null,dmg:null,eff:null,bat:null,top:null,kill:false,um:'damage'};modal={type:'atk'};drawModal()}
+function tog(key,on,title,sub,dg){return`<label class="tog ${on?'on':''} ${dg?'dg':''}"><input type="checkbox" data-c="aopt" data-v="${key}" ${on?'checked':''}><span><b>${title}</b><span class="sub">${sub}</span></span></label>`}
+function atkHTML(){
+  const c=ctx(A.kind,A.wk),T=S.turn,a=adv(c),h=HIT();
+  let o=`<h2>${KIND[A.kind]} · ${c.w.name}</h2><p class="sub">${sg(h)} to hit · ${c.reach}${c.on?'':' · off your turn'}</p>`;
+  if(!A.out){
+    if(A.kind==='swing'||A.kind==='oa')o+=`<div class="ctl" style="grid-template-columns:minmax(0,1fr)${A.wk==='unarmed'&&A.kind==='swing'?' minmax(0,1fr)':''}"><label>Weapon<select data-c="atkW">${Object.entries(W).map(([k,w])=>`<option value="${k}" ${k===A.wk?'selected':''}>${w.name}</option>`).join('')}</select></label>${A.wk==='unarmed'&&A.kind==='swing'?`<label>Use<select data-c="um"><option value="damage" ${A.um==='damage'?'selected':''}>Damage</option><option value="grapple" ${A.um==='grapple'?'selected':''}>Grapple</option><option value="shove" ${A.um==='shove'?'selected':''}>Shove</option></select></label>`:''}</div>`;
+    if(A.wk==='unarmed'&&A.kind==='swing'&&A.um!=='damage'){
+      return o+`<div class="dbody"><p><b>DC 16</b>: the target makes a Strength or Dexterity save (its choice). ${A.um==='grapple'?'On a failure it is Grappled.':'On a failure you push it 5 ft or knock it prone.'} This uses one of your attacks and forces a save, so it keeps your rage going.</p></div><div class="dbtns"><button class="ghost" data-a="aClose">Cancel</button><button data-a="aGr" data-v="saved">Target saved</button><button class="pri" data-a="aGr" data-v="failed">Target failed</button></div>`}
+    o+='<div class="dbody">';
+    if(c.on&&!T.first&&!T.reck)o+=tog('reck',A.reck,'Attack recklessly','First attack this turn: advantage on Strength attacks until your next turn, but attacks against you have advantage.',true);
+    else if(T.reck)o+=`<p class="chip bad">Reckless declared: advantage on Strength attacks</p>`;
+    if(a.brutOk)o+=tog('brutal',A.brutal,'Brutal Strike','Give up advantage on this attack. On a hit: +1d10 damage and Forceful Blow or Hamstring Blow. Once per turn.');
+    else if(c.brut&&!T.brutal&&!a.reck&&!T.first)o+=`<p class="sub">Brutal Strike needs Reckless Attack.</p>`;
+    o+=`<div class="row">${tog('adv',A.adv,'Other advantage','e.g. ally helped, target blinded')}${tog('dis',A.dis,'Other disadvantage','e.g. target dodging, heavy obscurement')}</div>`;
+    o+='</div>';
+    const src=A.brutal?['Brutal Strike gives up advantage']:a.m>0?a.s:a.m<0?a.d:a.s.length&&a.d.length?['advantage and disadvantage cancel']:[];
+    o+=`<div class="hitline"><span class="big">${sg(h)}</span><span>${a.m>0?'<b class="tag" style="font-size:16px">with advantage</b>':a.m<0?'<b class="tag d" style="font-size:16px">with disadvantage</b>':'straight roll'}<br><span class="sub">${src.join(', ')}</span></span></div>`;
+    const t=terms(c,A.brutal);
+    o+=`<p class="sub">On a hit: <b style="color:var(--ink)">${fmt(t)}</b>${why(t)?` · ${why(t)}`:''}</p>`;
+    if(A.roll){const tot=A.roll.v+h;o+=`<div class="out hit" style="background:var(--raise);color:var(--ink)">Rolled ${A.roll.dice.join(' / ')} → ${A.roll.v} ${sg(h)} = ${tot}</div><div class="dbtns"><button class="ghost" data-a="aClose">Cancel</button><button data-a="aOut" data-v="miss">Miss</button><button class="pri" data-a="aOut" data-v="hit">Hit</button></div>`}
+    else o+=`<div class="dbtns"><button class="ghost" data-a="aClose">Cancel</button><button data-a="aRoll">Roll d20${a.m?'s':''}</button><button data-a="aOut" data-v="miss">Miss</button><button data-a="aOut" data-v="crit">Crit</button><button class="pri" data-a="aOut" data-v="hit">Hit</button></div>`;
+    return o}
+  if(A.um!=='damage'&&A.wk==='unarmed'){o+=`<div class="out ${A.out}">Target ${A.out==='failed'?'failed the save':'saved'}</div>`;
+    if(A.out==='failed'&&A.um==='shove'&&!A.top)o+=`<div class="fu row"><button data-a="aShove" data-v="push">Pushed 5 ft</button><button data-a="aShove" data-v="prone">Knocked prone</button></div>`;
+    return o+`<div class="dbtns"><button class="pri" data-a="aClose">Done</button></div>`}
+  const crit=A.out==='crit',t=terms(c,A.brutal);
+  o+=`<div class="out ${A.out}">${crit?'Critical hit!':A.out==='hit'?'Hit':'Miss'}${A.roll?` <span class="sub">(${A.roll.v+h})</span>`:''}</div>`;
+  if(A.out!=='miss'){
+    o+=`<p>Damage: <b>${fmt(t,crit)}</b>${crit?' <span class="sub">(dice doubled)</span>':''}</p>`;
+    o+=A.dmg?`<div class="hitline"><span class="big">${A.dmg.tot}</span><span class="sub">${Object.entries(A.dmg.by).map(([k,v])=>v+' '+k).join(' + ')}<br>${A.dmg.parts.join(' · ')}</span></div>`:`<div class="row" style="margin-top:8px"><button data-a="aDmg">Roll damage</button></div>`;
+    o+='<div class="fu">';
+    if(A.brutal)o+=A.eff?`<p class="chip fire">${A.eff==='forceful'?'Forceful Blow: target pushed 15 ft away; you may move half your speed toward it without provoking.':'Hamstring Blow: target speed −15 ft until the start of your next turn.'}</p>`:`<h3 style="margin:4px 0 0">Brutal Strike effect</h3><div class="row"><button data-a="aEff" data-v="forceful"><b>Forceful Blow</b><br><span class="sub">Push 15 ft, follow at half speed</span></button><button data-a="aEff" data-v="hamstring"><b>Hamstring Blow</b><br><span class="sub">Speed −15 ft</span></button></div>`;
+    if(c.bat&&!A.bat)o+=`<h3 style="margin:4px 0 0">Battering Roots</h3><div class="row"><button data-a="aBat" data-v="topple"><b>Topple</b><br><span class="sub">DC 16 Con save or prone</span></button><button data-a="aBat" data-v="push"><b>Push</b><br><span class="sub">10 ft away, Large or smaller</span></button></div>`;
+    if(A.bat==='topple'&&!A.top)o+=`<p class="sub">Topple: did it fall?</p><div class="row"><button data-a="aTop" data-v="near">Prone, within 5 ft</button><button data-a="aTop" data-v="far">Prone, at reach</button><button data-a="aTop" data-v="saved">It saved</button></div>`;
+    else if(A.bat)o+=`<p class="chip good">${A.bat==='push'?'Pushed 10 ft':A.top==='saved'?'Topple: target saved':'Topple: target is prone'}</p>`;
+    if(c.cleaveOk)o+=`<button data-a="aCleave"><b>Cleave</b> <span class="sub">· attack a second creature within 5 ft of this one: ${fmt(terms(ctx('cleave','halberd')))}</span></button>`;
+    if(!c.w.unarmed)o+=A.kill?`<p class="chip fire">Target down${S.turn.bonus?'':': Hew is ready'}</p>`:`<button data-a="aKill"><b>Dropped it to 0 HP</b> <span class="sub">· unlocks Hew</span></button>`;
+    if(c.w.note)o+=`<p class="sub">${c.w.mastery}: ${c.w.note}</p>`;
+    o+='</div>'}
+  return o+`<div class="dbtns"><button class="pri" data-a="aClose">Done</button></div>`}
+function commit(out){const c=ctx(A.kind,A.wk),h=HIT();mut(()=>{const T=S.turn;A.out=out;
+  if(c.on){T.first=true;if(A.reck){T.reck=true;log('Reckless Attack: advantage on Strength attacks; attacks against you have advantage until your next turn.')}if(A.brutal)T.brutal=true;S.sus=true}
+  if(S.vex)S.vex=0;
+  if(A.kind==='swing')T.sw.push({w:c.w.name,o:out});
+  if(A.kind==='cleave')T.cleave=true;
+  if(A.kind==='pole'||A.kind==='hew')T.bonus=true;
+  if(A.kind==='hew')T.hewReady=false;
+  if(A.kind==='react'||A.kind==='oa')T.reaction=true;
+  if(c.on&&A.wk==='halberd')T.halb=true;
+  if(out==='crit'&&!c.w.unarmed&&!T.bonus){T.hewReady=true;T.hewW=A.wk}
+  if(out!=='miss'&&A.wk==='handaxe')S.vex=Math.max(S.round,1);
+  log(`${KIND[A.kind]} with ${c.w.name}: ${out==='crit'?'critical hit':out}${A.roll?` (${A.roll.v+h})`:''}${A.brutal?', Brutal Strike':''}.`)});drawModal()}
+
+/* ---------- action economy ---------- */
+function bonusList(){const T=S.turn,b=T.bonus,inc=S.conds.incap||S.hp===0,U='Bonus action used',pi=potIdx();
+  const L=[
+  {id:'rage',n:'Enter Rage',sub:`+12 temp HP, then move up to ${Math.floor(speed()/2)} ft free`,ok:!S.raging&&S.rages>0&&!b&&!inc,why:S.raging?'Already raging':!S.rages?'No rages left':b?U:'Incapacitated'},
+  {id:'extend',n:'Extend Rage',sub:'Keep raging without attacking',ok:S.raging&&!b&&!S.sus&&!inc,why:!S.raging?'Only while raging':b?U:S.sus?'Already extended this turn':'Incapacitated'},
+  {id:'pole',n:'Pole Strike',sub:`${sg(HIT())} · ${fmt(terms(ctx('pole','halberd')))}`,ok:!b&&T.halb&&!inc,why:b?U:'Attack with the halberd first'},
+  {id:'hew',n:'Hew',sub:'One more attack after a crit or a kill',ok:!b&&T.hewReady&&!inc,why:b?U:'Needs a crit or a kill with a melee weapon'},
+  {id:'potion',n:'Potion of Healing',sub:`2d4 + 2 HP · ${pi<0?0:S.inv[pi].q} left`,ok:!b&&pi>=0&&!inc,why:b?U:pi<0?'No potions left':'Incapacitated'}];
+  if(S.rules.igniteBA)L.push({id:'ignite',n:'Light Flame Tongue',sub:'+2d6 fire on hits',ok:!b&&!S.flames,why:S.flames?'Already lit':U});
+  return L}
+function reactList(){const T=S.turn,r=T.reaction,inc=S.conds.incap||S.hp===0,U='Reaction used';
+  return[
+  {id:'branches',n:'Branches of the Tree',sub:'Creature starts its turn within 30 ft: DC 16 Str save or teleport next to you, speed 0',ok:S.raging&&!r&&!inc,why:!S.raging?'Only while raging':r?U:'Incapacitated'},
+  {id:'react',n:'Reactive Strike',sub:'Creature enters your 10-ft reach',ok:!r&&!inc,why:r?U:'Incapacitated'},
+  {id:'oa',n:'Opportunity attack',sub:'Creature leaves your reach',ok:!r&&!inc,why:r?U:'Incapacitated'}]}
+function potIdx(){return S.inv.findIndex(i=>/potion of healing/i.test(i.n)&&i.q>0)}
+function enterRage(){
+  const go=()=>{mut(()=>{if(S.conc){log(`Concentration on ${S.conc} ends.`);S.conc=null}S.rages--;S.raging=true;S.rageRd=0;S.sus=true;S.turn.bonus=true;
+    const old=S.temp;if(S.temp<LVL)S.temp=LVL;log(`Rage! ${S.rages} left. Vitality Surge: ${S.temp>old?'12 temp HP':'temp HP kept at '+S.temp}.`)});
+    toast(`Instinctive Pounce: move up to ${Math.floor(speed()/2)} ft now, free.`)};
+  if(S.conc)dlg('Rage ends concentration',`<p>You're concentrating on <b>${S.conc}</b>. Raging ends it, and you can't cast spells until the rage ends.</p>`,[{t:'Cancel',c:'ghost'},{t:'Rage anyway',c:'pri',f:go}]);else go()}
+function doBonus(id){const b=bonusList().find(x=>x.id===id);if(!b||!b.ok)return;
+  if(id==='rage')enterRage();
+  else if(id==='extend')mut(()=>{S.turn.bonus=true;S.sus=true;log('Bonus action: rage extended.')});
+  else if(id==='pole')openAtk('pole','halberd');
+  else if(id==='hew')openAtk('hew',S.turn.hewW||'halberd');
+  else if(id==='potion')potion();
+  else if(id==='ignite')mut(()=>{S.turn.bonus=true;S.flames=true;log('Flame Tongue lit.')})}
+function doReact(id){const b=reactList().find(x=>x.id===id);if(!b||!b.ok)return;
+  if(id==='branches')mut(()=>{S.turn.reaction=true;log('Branches of the Tree: target makes a DC 16 Str save or teleports within 5 ft of you; its speed becomes 0 this turn.')});
+  else openAtk(id,id==='react'?'halberd':S.wk)}
+function useAction(name,extra){mut(()=>{S.turn.action=true;extra&&extra();log(`${name} action.`)})}
+function doAction(v){const T=S.turn;if(T.action)return;const nm=ACTS.find(a=>a[0]===v)[1];
+  if(v==='attack')mut(()=>{T.action=true;T.atk=true;log('Attack action: two attacks.')});
+  else if(v==='magic')spellPick();
+  else if(PICK[v])skillPick(v,nm);
+  else useAction(nm,()=>{if(v==='dash')S.turn.dash=true;if(v==='dodge')S.turn.dodge=true})}
+function skillPick(v,nm){const list=PICK[v].map(n=>skill(SK.find(s=>s[0]===n)));
+  dlg(`${nm} action`,`<p>Uses your action. Roll here, or roll your own dice and just mark the action used.</p>`,[
+    ...list.map(s=>({t:`${s.n} ${sg(s.mod-2*S.exh)}${s.m>0?' · adv':s.m<0?' · dis':''}${s.pk?' (Str)':''}`,f:()=>{useAction(nm);rollCheck(s.n+(s.pk?' (Str)':''),s.mod,s.m)}})),
+    {t:'Rolled it myself',f:()=>useAction(nm)},{t:'Cancel',c:'ghost'}])}
+function canCast(n){if(S.raging)return"Can't cast while raging";if(S.turn.action)return'Action used';if(SP[n].free&&!S.fogFree)return'Free cast used, no spell slots';return''}
+function cast(n){if(canCast(n))return;mut(()=>{S.turn.action=true;if(SP[n].conc){if(S.conc&&S.conc!==n)log(`Concentration on ${S.conc} ends.`);S.conc=n}if(SP[n].free)S.fogFree=false;log(`Magic action: cast ${n}.`)})}
+function spellPick(){if(S.raging){toast("You can't cast spells while raging.");return}
+  dlg('Magic action','<p>Spell save DC 14 · spell attack +6 (Charisma)</p>',[...Object.keys(SP).filter(n=>!canCast(n)).map(n=>({t:n,f:()=>cast(n)})),{t:'Cancel',c:'ghost'}])}
+function flames(on){if(on&&S.rules.igniteBA&&!S.flames){if(S.turn.bonus){toast('No bonus action left to light it.');render();return}mut(()=>{S.turn.bonus=true;S.flames=true;log('Flame Tongue lit (bonus action).')})}else mut(()=>{S.flames=on;log(`Flame Tongue ${on?'lit':'doused'}.`)})}
+
+/* ---------- hit points ---------- */
+function damage(amt,ty){if(!(amt>0))return;const res=S.raging&&BPS.includes(ty),a=res?Math.floor(amt/2):amt,before=S.hp;let over=0,abs=0;
+  mut(()=>{let rest=a;abs=Math.min(S.temp,rest);S.temp-=abs;rest-=abs;
+    if(S.hp===0){if(rest>0){S.ds.f=Math.min(3,S.ds.f+1);log(`Took ${a} ${ty} at 0 HP: one death save failure (two if it was a crit).`)}}
+    else{S.hp-=rest;if(S.hp<=0){over=-S.hp;S.hp=0}log(`Took ${a} ${ty}${res?` (halved from ${amt} by rage)`:''}${abs?`, ${abs} absorbed by temp HP`:''}.`)}});
+  if(before>0&&S.hp===0){
+    if(over>=MAXHP)dlg('Massive damage',`<p>The damage left over after reaching 0 HP (${over}) is at least your HP maximum. That's instant death under the rules, and Relentless Rage can't save you.</p>`,[{t:'OK',c:'pri'}]);
+    else if(S.raging)relentless();
+    else mut(()=>{if(S.conc){log(`Concentration on ${S.conc} ends.`);S.conc=null}log('Down: unconscious. Make death saves at the start of your turns.')})}
+  else if(S.conc&&a>abs)concSave(a)}
+function relentless(){dlg('Relentless Rage',`<p>You dropped to 0 HP while raging. Make a <b>DC ${S.relDC}</b> Constitution save (${sg(AB.con+PB)}). On a success your HP becomes ${2*LVL} instead.</p>`,[
+  {t:'I failed',c:'ghost',f:()=>relRes(false)},{t:'I succeeded',f:()=>relRes(true)},
+  {t:'Roll the save',c:'pri',f:()=>{const d=d20(0),tot=d.v+AB.con+PB-2*S.exh;relRes(tot>=S.relDC,`${d.v} ${sg(AB.con+PB)} = ${tot}`)}}])}
+function relRes(ok,t){const dc=S.relDC;mut(()=>{if(ok){S.hp=2*LVL;S.relDC+=5;log(`Relentless Rage DC ${dc} passed${t?` (${t})`:''}: back up at ${2*LVL} HP. Next DC ${S.relDC}.`)}else{log(`Relentless Rage DC ${dc} failed${t?` (${t})`:''}.`);stopRage('unconscious');log('Down: unconscious. Make death saves.')}});toast(ok?`Relentless Rage: back up at ${2*LVL} HP!`:'Down. Death saves start next turn.')}
+function concSave(a){const dc=Math.min(30,Math.max(10,Math.floor(a/2)));dlg('Concentration check',`<p>You took ${a} damage while concentrating on <b>${S.conc}</b>. Make a <b>DC ${dc}</b> Constitution save (${sg(AB.con+PB)}).</p>`,[
+  {t:'I failed',c:'ghost',f:()=>mut(()=>{log(`Lost concentration on ${S.conc}.`);S.conc=null})},{t:'I passed',f:()=>mut(()=>log(`Kept concentration on ${S.conc}.`))},
+  {t:'Roll the save',c:'pri',f:()=>{const tot=rollCheck('Concentration save',AB.con+PB,0);if(tot<dc)mut(()=>{log(`Lost concentration on ${S.conc}.`);S.conc=null})}}])}
+function heal(v,src){mut(()=>{const was=S.hp;S.hp=Math.min(MAXHP,S.hp+v);if(was===0&&S.hp>0)S.ds={s:0,f:0};log(`${src||'Healed'}: +${S.hp-was} HP${was===0?' (back on your feet)':''}.`)})}
+function potion(){dlg('Potion of Healing','<p>Bonus action. Heals 2d4 + 2. Roll it here, or type what you rolled.</p><input id="potAmt" type="number" min="0" inputmode="numeric" placeholder="Amount" aria-label="Amount healed">',[
+  {t:'Cancel',c:'ghost'},
+  {t:'Heal typed amount',f:()=>{const v=parseInt($('#potAmt')?.value)||0;drink(v)}},
+  {t:'Roll 2d4 + 2',c:'pri',f:()=>drink(sum(dice(2,4))+2)}])}
+function drink(v){const i=potIdx();if(i<0)return;mut(()=>{S.inv[i].q--;S.turn.bonus=true});heal(v,'Potion of Healing')}
+function lgf(){dlg('Life-Giving Force','<p>Choose another creature within 10 ft. It gains temp HP equal to 3d6 (one d6 per point of rage damage).</p>',[
+  {t:'Cancel',c:'ghost'},{t:'Rolled it myself',f:()=>mut(()=>{S.turn.lgf=true;log('Life-Giving Force given to an ally.')})},
+  {t:'Roll 3d6',c:'pri',f:()=>{const r=dice(3,6);mut(()=>{S.turn.lgf=true;log(`Life-Giving Force: ally gains ${sum(r)} temp HP [${r.join(', ')}].`)});toast(`Ally gains ${sum(r)} temp HP`)}}])}
+function deathRoll(){const d=rnd(20);mut(()=>{if(d===20){S.hp=1;S.ds={s:0,f:0};log('Death save: natural 20! Back up with 1 HP.')}else if(d===1){S.ds.f=Math.min(3,S.ds.f+2);log('Death save: natural 1, two failures.')}else if(d>=10){S.ds.s++;log(`Death save: ${d}, success.`)}else{S.ds.f++;log(`Death save: ${d}, failure.`)}
+  if(S.ds.s>=3&&S.hp===0)log('Three successes: stable.');if(S.ds.f>=3)log('Three failures: Shade dies.')})}
+
+/* ---------- turns and rests ---------- */
+function nextTurn(){if(S.round===0)return startCombat();
+  if(S.raging&&!S.sus)dlg('Rage lapses',"<p>Last turn you didn't attack an enemy, force a save, or use a bonus action to extend your rage, so it ends.</p>",[{t:'I did extend it',f:()=>advance(false)},{t:'End rage',c:'pri',f:()=>advance(true)}]);
+  else advance(false)}
+function advance(end){mut(()=>{if(end)stopRage('not extended');S.round++;if(S.raging){S.rageRd++;if(S.rageRd>=100)stopRage('10 minutes passed')}
+  S.turn=freshTurn();S.sus=false;S.tProne='';if(S.vex&&S.round>S.vex+1)S.vex=0;
+  log(`Round ${S.round}: your turn.${S.raging?' Life-Giving Force is available.':''}${S.hp===0&&S.ds.s<3&&S.ds.f<3?' Make a death save.':''}`)})}
+function startCombat(){dlg('Roll initiative',`<p>${sg(AB.dex-2*S.exh)} with advantage (Feral Instinct). Press <b>Next turn</b> at the start of each of your turns after this.</p>`,[
+  {t:'Cancel',c:'ghost'},{t:'I rolled',f:()=>begin()},{t:'Roll initiative',c:'pri',f:()=>begin(d20(1))}])}
+function begin(d){mut(()=>{S.round=1;S.turn=freshTurn();S.sus=S.raging;S.tProne='';log(d?`Initiative: ${d.dice.join(' / ')} ${sg(AB.dex-2*S.exh)} = ${d.v+AB.dex-2*S.exh}.`:'Combat started.');log('Round 1: your turn.')});if(d)toast(`Initiative ${d.v+AB.dex-2*S.exh}`)}
+function shortRest(){dlg('Short rest',`<p>Regain one rage (${S.rages} of 5 now) and Relentless Rage resets to DC 10. Spend hit dice to heal: d12 + 4 each. <b>${S.hd}</b> of 12 left, HP ${S.hp} of ${MAXHP}.</p>`,[
+  {t:'Cancel',c:'ghost'},
+  {t:'Spend a hit die',dis:S.hd<1||S.hp>=MAXHP,f:()=>{const v=rnd(12)+4;mut(()=>{S.hd--;const was=S.hp;S.hp=Math.min(MAXHP,S.hp+v);if(was===0)S.ds={s:0,f:0};log(`Hit die: healed ${v}.`)});shortRest()}},
+  {t:'Finish short rest',c:'pri',f:()=>mut(()=>{if(S.raging)stopRage('rest');S.rages=Math.min(5,S.rages+1);S.relDC=10;S.round=0;S.turn=freshTurn();log('Short rest: one rage back, Relentless Rage DC 10.')})}])}
+function longRest(){dlg('Long rest','<p>Full HP, all 5 rages, all 12 hit dice, Heroic Inspiration, the free Fog Cloud cast, Relentless Rage DC 10, and one level of exhaustion removed. Rage and concentration end.</p>',[
+  {t:'Cancel',c:'ghost'},{t:'Take long rest',c:'pri',f:()=>mut(()=>{Object.assign(S,{hp:MAXHP,temp:0,rages:5,raging:false,rageRd:0,sus:false,relDC:10,hd:12,insp:true,ds:{s:0,f:0},conc:null,fogFree:true,round:0,turn:freshTurn(),vex:0,tProne:'',exh:Math.max(0,S.exh-1)});log('Long rest: fully restored.')})}])}
+
+/* ---------- modal ---------- */
+const ov=$('#ov'),sh=$('#sheet');
+function dlg(title,body,btns){modal={type:'dlg',title,body,btns};drawModal()}
+function close(){modal=null;A=null;ov.hidden=true}
+function drawModal(){if(!modal){ov.hidden=true;return}ov.hidden=false;
+  sh.innerHTML=modal.type==='atk'?atkHTML():`<h2>${modal.title}</h2><div class="dbody">${modal.body}</div><div class="dbtns">${modal.btns.map((b,i)=>`<button class="${b.c||''}" data-a="dlgBtn" data-v="${i}" ${b.dis?'disabled':''}>${esc(b.t)}</button>`).join('')}</div>`;
+  const f=sh.querySelector('input[type=number]');if(f)f.focus()}
+
+/* ---------- render ---------- */
+function renderBar(){const r=S.round;$('#bar').innerHTML=`<span class="rd">${r?`Round ${r}`:'Out of combat'}</span>
+  ${r?`<button class="pri" data-a="next" title="Press at the start of each of your turns">Next turn</button><button class="ghost" data-a="endCombat">End combat</button>`:`<button class="pri" data-a="init">Roll initiative</button>`}
+  <button data-a="undo" ${hist.length?'':'disabled'}>Undo</button><button data-a="short">Short rest</button><button data-a="long">Long rest</button>`}
+function pips(n,max,cls){return`<span class="pips">${Array.from({length:max},(_,i)=>`<i class="pip ${i<n?cls||'':'off'}"></i>`).join('')}</span>`}
+function renderHP(){$('#hdv').textContent=`${S.hd}/12 d12`;
+  let o=`<div class="row sp-b" style="align-items:flex-end"><div><span class="hpn">${S.hp}</span><span class="sub"> / ${MAXHP}</span></div><div style="text-align:right"><span class="hpn tmp">${S.temp}</span><div class="sub">temp HP</div></div></div><div class="hpbar"><i style="width:${S.hp/MAXHP*100}%"></i></div><p class="sub">${S.raging?'Raging: bludgeoning, piercing and slashing damage is halved automatically.':'Not raging: no damage resistance.'}</p>`;
+  if(S.hp===0){const dead=S.ds.f>=3,stable=S.ds.s>=3;o+=`<div style="margin-top:12px;padding:12px;border-radius:12px;background:rgba(255,106,85,.1)"><b>${dead?'Dead':stable?'Stable at 0 HP':'Dying'}</b><div class="row sp-b" style="margin:8px 0"><span>Successes ${pips(S.ds.s,3)}</span><span>Failures ${pips(S.ds.f,3,'bad')}</span></div>${dead||stable?'':`<div class="row"><button data-a="dsRoll">Roll death save</button><button class="sm" data-a="ds" data-v="s">+ success</button><button class="sm" data-a="ds" data-v="f">+ failure</button></div>`}</div>`}
+  $('#hpView').innerHTML=o}
+const PERKS=['+3 damage on Strength attacks','Resistance to bludgeoning, piercing and slashing','Advantage on Strength checks and saves','Acrobatics, Intimidation, Perception, Stealth and Survival can roll as Strength (Primal Knowledge)','Branches of the Tree reaction','No spellcasting or concentration'];
+function renderRage(){const T=S.turn,p=pips(S.rages,5);let o;
+  if(!S.raging){const b=bonusList()[0];o=`<div class="row sp-b"><h2>Rage</h2>${p}</div><button class="ragebtn" data-a="ba" data-v="rage" ${b.ok?'':'disabled'}>Enter Rage</button><p class="sub">${b.ok?`Bonus action · ${S.rages} of 5 left · one back on a short rest`:b.why}</p><ul class="perks dim">${PERKS.map(x=>`<li>${x}</li>`).join('')}</ul>`}
+  else o=`<div class="row sp-b"><h2>Raging</h2>${p}</div><p class="sub">Round ${S.rageRd+1} of 100 (10 minutes)</p>
+    <p class="sus ${S.sus?'good':'warn'}">${S.sus?'Extended this turn.':'Not extended yet. Attack an enemy, force a save, or use a bonus action, or the rage ends.'}</p>
+    <ul class="perks">${PERKS.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <div class="row" style="margin-top:12px">${T.lgf?'<span class="chip good">Life-Giving Force used this turn</span>':`<button data-a="lgf"><b>Life-Giving Force</b><br><span class="sub">Start of turn: 3d6 temp HP to an ally within 10 ft</span></button>`}<button class="ghost" data-a="endRage">End rage</button></div>
+    <p class="sub" style="margin-top:8px">Relentless Rage: next save DC ${S.relDC}</p>`;
+  $('#rageCard').innerHTML=o}
+function renderStats(){const st=[['18','Armor class'],[speed()+' ft','Speed'],[sg(AB.dex-2*S.exh)+' adv','Initiative'],['+4','Proficiency'],['16','Str save DC'],['14','Passive Perception']];
+  $('#statsCard').innerHTML=`<h2>Shade at a glance</h2><div class="stats">${st.map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
+  <p class="sub" style="margin-top:8px">Unarmored Defense (10 + Dex + Con) · Danger Sense: advantage on Dex saves · Passive Insight 14, Investigation 9</p>
+  <h3>Heroic Inspiration</h3><div class="row">${S.insp?`<button data-a="insp"><b>Use it</b> <span class="sub">· reroll one die</span></button>`:`<span class="sub">Spent. You get it back on a long rest (Resourceful).</span><button class="sm ghost" data-a="insp">Regain</button>`}</div>
+  <h3>Conditions</h3><div class="chips">${CONDS.map(([k,l])=>`<button class="chip ${S.conds[k]?'bad':''}" data-a="cond" data-v="${k}" aria-pressed="${S.conds[k]}">${l}</button>`).join('')}</div>
+  <h3>Exhaustion</h3><div class="row"><button class="sm" data-a="exh" data-v="-1" ${S.exh?'':'disabled'} aria-label="Less exhaustion">−</button><b style="min-width:20px;text-align:center">${S.exh}</b><button class="sm" data-a="exh" data-v="1" ${S.exh<6?'':'disabled'} aria-label="More exhaustion">+</button><span class="sub">${S.exh?`−${2*S.exh} to d20 rolls, −${5*S.exh} ft speed`:'None'}</span></div>`}
+function chips(){const T=S.turn,c=[];
+  if(S.raging)c.push(['Raging','good']);if(T.reck)c.push(['Reckless: enemies have advantage on you until your next turn','bad']);if(T.dodge)c.push(['Dodging','good']);
+  if(S.vex)c.push(['Vex: advantage on your next attack against that target','good']);if(T.hewReady&&!T.bonus)c.push(['Hew ready','fire']);
+  if(S.tProne)c.push([S.tProne==='near'?'Target prone: you have advantage':'Target prone at reach: you have disadvantage',S.tProne==='near'?'good':'bad']);
+  if(S.conc)c.push([`Concentrating: ${S.conc}`,'']);for(const[k,l]of CONDS)if(S.conds[k])c.push([l,'bad']);if(S.exh)c.push([`Exhaustion ${S.exh}`,'bad']);
+  return c.length?`<div class="chips" style="margin-top:10px">${c.map(([t,k])=>`<span class="chip ${k}">${t}</span>`).join('')}</div>`:''}
+function opt(x,act){return`<button class="opt" data-a="${act}" data-v="${x.id}" ${x.ok?'':'disabled'}><b>${x.n}</b><span class="sub">${x.ok?x.sub:x.why}</span></button>`}
+function renderTurn(){const T=S.turn,inc=S.conds.incap||S.hp===0,spd=speed()*(T.dash?2:1);
+  let o=`<div class="row sp-b"><h2>${S.round?`Your turn · round ${S.round}`:'Your turn'}</h2>${S.round?'':'<span class="sub">Out of combat: Next turn resets everything once combat starts</span>'}</div>${chips()}
+  <div class="eco">${[['action','Action'],['bonus','Bonus action'],['reaction','Reaction'],['obj','Object']].map(([k,l])=>`<button class="${T[k]?'used':''}" data-a="tog" data-v="${k}" aria-pressed="${T[k]}"><b>${l}</b><span class="sub">${T[k]?'used':'ready'}</span></button>`).join('')}</div>
+  <div class="row mv"><b>Move</b><span>${T.move} / ${spd} ft</span>${[5,10,20].map(v=>`<button class="sm" data-a="mv" data-v="${v}">+${v}</button>`).join('')}<button class="sm ghost" data-a="mv" data-v="0">Reset</button>${S.conds.prone?`<button class="sm" data-a="stand">Stand up (${Math.floor(speed()/2)} ft)</button>`:''}</div>
+  <div class="ctl"><label>Weapon<select data-c="wk" id="wk">${Object.entries(W).map(([k,w])=>`<option value="${k}" ${k===S.wk?'selected':''}>${w.name}${k==='halberd'||k==='unarmed'?'':' (backup)'}</option>`).join('')}</select></label>
+  <label>Target<select data-c="tProne" id="tp"><option value="">Standing</option><option value="near" ${S.tProne==='near'?'selected':''}>Prone, within 5 ft</option><option value="far" ${S.tProne==='far'?'selected':''}>Prone, beyond 5 ft</option></select></label></div>
+  <h3>Action</h3>`;
+  if(T.atk){const n=T.sw.length;o+=`<div class="swings">${[0,1].map(i=>T.sw[i]?`<div class="sw done"><b>Attack ${i+1}</b><span class="sub">${esc(T.sw[i].w)}: ${T.sw[i].o==='crit'?'critical hit':T.sw[i].o}</span></div>`:`<button class="sw ${i===n?'pri':''}" data-a="swing" ${i===n&&!inc?'':'disabled'}><b>Attack ${i+1}</b><span class="sub">${W[S.wk].name} · ${sg(HIT())}${T.reck?' · advantage':!T.first?' · Reckless?':''}</span></button>`).join('')}</div>`}
+  if(!T.atk)o+=`<div class="opts">${ACTS.map(([k,n,s])=>{const dis=T.action||inc||(k==='magic'&&S.raging);const w=k==='magic'&&S.raging?"Can't cast while raging":T.action?'Action used':inc?'Incapacitated':s;return`<button class="opt" data-a="act" data-v="${k}" ${dis?'disabled':''}><b>${n}</b><span class="sub">${w}</span></button>`}).join('')}</div>`;
+  o+=`<p class="sub" style="margin-top:8px">Once per turn: Cleave ${T.cleave?'used':'ready'} · Brutal Strike ${T.brutal?'used':T.reck||!T.first?'ready with Reckless':'needs Reckless'} · Battering Roots on every halberd hit</p>`;
+  o+=`<h3>Bonus action</h3><div class="opts">${bonusList().map(x=>opt(x,'ba')).join('')}</div>`;
+  o+=`<h3>Reaction</h3><div class="opts">${reactList().map(x=>opt(x,'re')).join('')}</div>`;
+  $('#turnCard').innerHTML=o}
+function renderWeapons(){const h=sg(HIT()),L=(lab,c)=>{const t=terms(c);return`<div><span>${lab}</span><b>${h}</b><span class="dm">${fmt(t).replace(/(\d+d6 fire)/,'<em>$1</em>')}</span>${why(t)?`<span class="sub" style="grid-column:1/-1">${why(t)}</span>`:''}</div>`};
+  $('#weaponsCard').innerHTML=`<div class="row sp-b"><h2>Flame Tongue Halberd</h2><label class="row sub" style="cursor:pointer"><input type="checkbox" data-c="flames" id="fl" ${S.flames?'checked':''}> Flames on</label></div>
+  <p class="sub">Heavy, reach, two-handed · Cleave mastery · Battering Roots: Push or Topple on hit, 20-ft reach on your turn${S.raging?' · <b style="color:var(--glow)">rage damage included</b>':''}</p>
+  <div class="wl">${L('Attack action',ctx('swing','halberd'))}${L('Hew, Reactive Strike, opportunity attack',ctx('hew','halberd'))}${L('Pole Strike (bonus action)',ctx('pole','halberd'))}${L('Cleave (second target)',ctx('cleave','halberd'))}${L('Unarmed Strike',ctx('swing','unarmed'))}</div>
+  <h3>Backups</h3><div class="wl">${['handaxe','dagger','javelin'].map(k=>{const c=ctx('swing',k);return`<div><span>${W[k].name} <span class="sub">· ${W[k].mastery} · ${W[k].props}</span></span><b>${h}</b><span class="dm">${fmt(terms(c))}</span></div>`}).join('')}</div>`}
+function renderChecks(){const sv=SV.map(saveInfo),sk=SK.map(skill),ex=2*S.exh;
+  const tg=(m,pk)=>`${pk?'<span class="tag">Str</span>':''}${m>0?'<span class="tag">adv</span>':m<0?'<span class="tag d">dis</span>':''}`;
+  $('#checksCard').innerHTML=`<h2>Checks and saves</h2><p class="sub">Click any row to roll it, or just read the bonus and roll your own.${S.raging?' Rage is adding advantage and Strength swaps.':''}</p>
+  <h3>Saving throws</h3><div class="rows">${sv.map(s=>`<button data-a="chk" data-v="sv:${s.a}"><span class="${s.p?'prof':'np'}">${ABN[s.a]}${tg(s.m)}</span><span class="mod">${sg(s.mod-ex)}</span></button>`).join('')}</div>
+  <h3>Skills</h3><div class="rows">${sk.map(s=>`<button data-a="chk" data-v="sk:${s.n}"><span class="${s.p?'prof':'np'}">${s.n}${tg(s.m,s.pk)}</span><span class="mod">${sg(s.mod-ex)}</span></button>`).join('')}</div>`}
+function renderSpells(){$('#spellsCard').innerHTML=`<div class="row sp-b"><h2>Spells</h2><span class="sub">Magic Initiate (Druid) · DC 14 · +6</span></div>
+  ${S.raging?'<p class="sus warn" style="margin:0 0 8px">Raging: no spellcasting or concentration.</p>':''}
+  ${S.conc?`<div class="row sp-b" style="margin-bottom:8px"><span class="chip on">Concentrating on ${S.conc}</span><button class="sm ghost" data-a="drop">Drop</button></div>`:''}
+  ${Object.entries(SP).map(([n,s])=>{const w=canCast(n);return`<div class="spell"><div><b>${n}</b> <span class="sub">· ${s.lvl}${s.free?` · ${S.fogFree?'1 free cast left':'free cast used'}`:''}</span><div class="sub">${s.meta}</div></div><button class="sm" data-a="cast" data-v="${n}" ${w?'disabled':''} title="${w}">${w&&S.raging?'Raging':'Cast'}</button></div>`}).join('')}`}
+function renderInv(){$('#invList').innerHTML=`<div class="inv">${S.inv.map((it,i)=>`<div><span><b>${esc(it.n)}</b>${it.note?`<br><span class="sub">${esc(it.note)}</span>`:''}</span><span class="qty">${/potion of healing/i.test(it.n)&&it.q>0?`<button class="sm" data-a="ba" data-v="potion" ${bonusList().find(b=>b.id==='potion').ok?'':'disabled'}>Drink</button>`:''}<button class="sm ghost" data-a="inv" data-v="-${i}" aria-label="One fewer">−</button><b>${it.q}</b><button class="sm ghost" data-a="inv" data-v="+${i}" aria-label="One more">+</button><button class="sm ghost" data-a="inv" data-v="x${i}" aria-label="Remove item">×</button></span></div>`).join('')}</div>
+  <div class="coins">${['cp','sp','ep','gp','pp'].map(k=>`<label>${k}<input type="number" min="0" data-c="coin" data-v="${k}" value="${S.coins[k]}"></label>`).join('')}</div>`}
+function renderLog(){$('#log').innerHTML=S.log.length?S.log.slice(0,60).map(l=>`<p><i>${l.r?'R'+l.r:'·'}</i>${esc(l.t)}</p>`).join(''):'<p class="sub">Rolls and events show up here.</p>'}
+function renderRules(){$('#rules').innerHTML=`<p class="sub" style="margin:8px 0">Set to how your table plays it. By the rules as written, Pole Strike adds Str and rage, Cleave adds rage, and the Flame Tongue needs a bonus action to light.</p>${RULES.map(([k,l])=>`<label class="rule"><input type="checkbox" data-c="rule" data-v="${k}" ${S.rules[k]?'checked':''}><span>${l}</span></label>`).join('')}`}
+function render(){document.body.classList.toggle('raging',S.raging);renderBar();renderHP();renderRage();renderStats();renderTurn();renderWeapons();renderChecks();renderSpells();renderInv();renderLog();renderRules()}
+
+/* ---------- events ---------- */
+$('#dtype').innerHTML=DT.map(t=>`<option>${t}</option>`).join('');
+const ACT={
+  tog:v=>mut(()=>S.turn[v]=!S.turn[v]),
+  mv:v=>mut(()=>S.turn.move=v==='0'?0:S.turn.move+ +v),
+  stand:()=>mut(()=>{S.conds.prone=false;S.turn.move+=Math.floor(speed()/2);log('Stood up (half your speed).')}),
+  act:doAction,swing:()=>openAtk('swing',S.wk),ba:doBonus,re:doReact,
+  endRage:()=>mut(()=>stopRage('ended by choice')),lgf,
+  chk:v=>{const[t,k]=v.split(':');if(t==='sv'){const s=saveInfo(SV.find(x=>x[0]===k));rollCheck(ABN[k]+' save',s.mod,s.m)}else{const s=skill(SK.find(x=>x[0]===k));rollCheck(s.n+(s.pk?' (Str)':''),s.mod,s.m)}},
+  cast,drop:()=>mut(()=>{log(`Dropped concentration on ${S.conc}.`);S.conc=null}),
+  insp:()=>mut(()=>{S.insp=!S.insp;log(S.insp?'Heroic Inspiration regained.':'Used Heroic Inspiration: reroll a die.')}),
+  exh:v=>mut(()=>S.exh=Math.min(6,Math.max(0,S.exh+ +v))),
+  cond:v=>mut(()=>{S.conds[v]=!S.conds[v];if(v==='incap'&&S.conds.incap&&S.raging)stopRage('incapacitated')}),
+  hp:v=>{const n=parseInt($('#amt').value)||0;if(n<=0){$('#amt').focus();return}const ty=$('#dtype').value;$('#amt').value='';
+    if(v==='dmg')damage(n,ty);else if(v==='heal')heal(n);else mut(()=>{if(n>S.temp){S.temp=n;log(`Temp HP set to ${n}.`)}else log(`Temp HP don't stack: kept ${S.temp}.`)})},
+  ds:v=>mut(()=>{S.ds[v]=Math.min(3,S.ds[v]+1)}),dsRoll:deathRoll,
+  next:nextTurn,init:startCombat,endCombat:()=>mut(()=>{S.round=0;S.turn=freshTurn();S.tProne='';log('Combat ended.')}),
+  undo:()=>{if(!hist.length)return;S=merge(JSON.parse(hist.pop()));close();save();render();toast('Undone')},
+  short:shortRest,long:longRest,clearLog:()=>mut(()=>S.log=[]),
+  inv:v=>{const i=+v.slice(1),op=v[0];mut(()=>{if(op==='x')S.inv.splice(i,1);else S.inv[i].q=Math.max(0,S.inv[i].q+(op==='+'?1:-1))})},
+  dlgBtn:v=>{const b=modal&&modal.btns[+v];close();b&&b.f&&b.f()},
+  aClose:close,
+  aRoll:()=>{const a=adv(ctx(A.kind,A.wk));A.roll=d20(a.m);if(A.roll.v===20)commit('crit');else if(A.roll.v===1)commit('miss');else drawModal()},
+  aOut:v=>commit(v),
+  aDmg:()=>{const c=ctx(A.kind,A.wk);A.dmg=rollT(terms(c,A.brutal),A.out==='crit');const d=A.dmg;mut(()=>log(`Damage: ${d.tot} (${Object.entries(d.by).map(([k,x])=>x+' '+k).join(', ')}).`));drawModal()},
+  aEff:v=>{A.eff=v;mut(()=>log(v==='forceful'?'Forceful Blow: target pushed 15 ft.':'Hamstring Blow: target speed −15 ft.'));drawModal()},
+  aBat:v=>{A.bat=v;mut(()=>log(v==='topple'?'Topple: DC 16 Con save or prone.':'Push: target shoved 10 ft away.'));drawModal()},
+  aTop:v=>{A.top=v;mut(()=>{if(v!=='saved')S.tProne=v;log(v==='saved'?'Topple: target saved.':'Topple: target is prone.')});drawModal()},
+  aCleave:()=>{openAtk('cleave','halberd')},
+  aKill:()=>{A.kill=true;mut(()=>{if(!S.turn.bonus){S.turn.hewReady=true;S.turn.hewW=A.wk==='unarmed'?'halberd':A.wk}log('Target dropped to 0 HP.')});drawModal()},
+  aGr:v=>{A.out=v;mut(()=>{S.turn.sw.push({w:A.um==='grapple'?'Grapple':'Shove',o:v==='failed'?'target failed save':'target saved'});S.sus=true;log(`${A.um==='grapple'?'Grapple':'Shove'} (DC 16): target ${v==='failed'?'failed':'saved'}.`)});drawModal()},
+  aShove:v=>{A.top=v;mut(()=>{if(v==='prone')S.tProne='near';log(v==='prone'?'Shove: target knocked prone.':'Shove: target pushed 5 ft.')});drawModal()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=ACT[b.dataset.a];if(f)f(b.dataset.v,b)});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-c]');if(!el)return;const k=el.dataset.c,v=el.dataset.v;
+  if(k==='tProne')mut(()=>S.tProne=el.value);
+  else if(k==='wk')mut(()=>S.wk=el.value);
+  else if(k==='rule')mut(()=>S.rules[v]=el.checked);
+  else if(k==='coin')mut(()=>S.coins[v]=Math.max(0,parseInt(el.value)||0));
+  else if(k==='flames')flames(el.checked);
+  else if(k==='atkW'){A.wk=el.value;A.um='damage';drawModal()}
+  else if(k==='um'){A.um=el.value;drawModal()}
+  else if(k==='aopt'){A[v]=el.checked;drawModal()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal)close()});
+$('#amt').addEventListener('keydown',e=>{if(e.key==='Enter')ACT.hp('dmg')});
+$('#addForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#addName').value.trim();if(!n)return;const q=Math.max(1,parseInt($('#addQty').value)||1);mut(()=>S.inv.push({n,q,note:''}));$('#addName').value='';$('#addQty').value=1});
+
+function start(data){let d=data&&data.S;if(!d){try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}}S=merge(d);render()}
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
